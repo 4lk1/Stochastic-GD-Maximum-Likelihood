@@ -110,4 +110,34 @@ If SGD closely matches the reference but both differ from (3, 2), discuss sampli
 - `03_evaluate.R` computes the reference fit and exports the figures.
 - `results/` holds the optimization history, plots and final comparison.
 
+## Planed Project Structure
+
+sgd-maximum-likelihood/
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+├── R/
+│   ├── gamma.R
+│   ├── likelihood.R
+│   ├── gradient.R
+│   ├── sgd.R
+│   └── visualization.R
+├── experiments/
+│   ├── convergence.R
+│   ├── learning_rates.R
+│   └── monte_carlo.R
+├── tests/
+├── results/
+│   ├── figures/
+│   └── tables/
+├── docs/
+│   ├── mathematics.md
+│   ├── research.pdf
+│   └── presentation.pdf
+├── Dockerfile
+├── renv.lock
+├── CHANGELOG.md
+├── LICENSE
+└── README.md
+
 **Course source** — *Presentation Topics Monte Carlo*, WS 2026/27, Topic 11, parts (a)–(d).
