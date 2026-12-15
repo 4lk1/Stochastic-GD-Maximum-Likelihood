@@ -2,6 +2,8 @@
 
 **Alki Leka · Monte Carlo Methods · WS 2026/27 · Topic 11**  
 Project plan · R · Base R graphics or ggplot2
+ 
+[Study plan](#mini-plan) · [Release roadmap](#release-roadmap) · [Repository structure](#planned-repository-structure) · [GitHub workflow](#github-workflow)
 
 Can stochastic gradient descent (SGD) recover the shape and rate of a Gamma distribution from 10,000 observations? How close does it get to the maximum likelihood estimate (MLE) for that particular sample?
 
@@ -103,41 +105,49 @@ Changing the shuffle seed measures optimizer variability. To study sampling vari
 
 If SGD closely matches the reference but both differ from (3, 2), discuss sampling variation. If SGD remains far from the reference, investigate the gradient, learning rate and number of passes. One dataset cannot establish that an optimizer is generally superior.
 
-## Planned repository files
+## Release roadmap
 
-- `01_simulate.R` generates and saves the sample.
-- `02_sgd.R` defines the gradient, numerical checks and training loop.
-- `03_evaluate.R` computes the reference fit and exports the figures.
-- `results/` holds the optimization history, plots and final comparison.
+All versions below are planned. Each GitHub Release will mark a specific commit and describe the experiments that can be reproduced from it.
 
-## Planed Project Structure
+| Version | Milestone | What to verify before publishing |
+| --- | --- | --- |
+| `v0.1.0` | Gamma likelihood | The seeded sample reproduces and the gradient passes numerical checks. |
+| `v0.2.0` | SGD from scratch | The optimizer keeps both parameters positive and records the trajectory. |
+| `v0.3.0` | Convergence analysis | Figures compare the fixed-start run with the numerical MLE. |
+| `v0.4.0` | Monte Carlo experiments | Repeated runs distinguish shuffle variability from sampling variability. |
+| `v1.0.0` | Research release | A clean run regenerates the tables and figures used in the report. |
 
-sgd-maximum-likelihood/
-├── .github/
-│   └── workflows/
-│       └── tests.yml
-├── R/
-│   ├── gamma.R
-│   ├── likelihood.R
-│   ├── gradient.R
-│   ├── sgd.R
-│   └── visualization.R
-├── experiments/
-│   ├── convergence.R
-│   ├── learning_rates.R
-│   └── monte_carlo.R
-├── tests/
-├── results/
-│   ├── figures/
-│   └── tables/
-├── docs/
-│   ├── mathematics.md
-│   ├── research.pdf
-│   └── presentation.pdf
-├── Dockerfile
-├── renv.lock
-├── CHANGELOG.md
-├── LICENSE
-└── README.md
+Possible extensions include benchmarking momentum and Adam in R, then reproducing the same experiments in Python.
+
+## Planned repository structure
+
+| Path | Purpose |
+| --- | --- |
+| `R/` | Gamma likelihood, gradients, SGD and plotting functions |
+| `experiments/` | Numbered scripts for simulation, fitting and evaluation |
+| `tests/` | Gradient checks and reproducibility tests |
+| `results/` | CSV summaries, parameter paths and figures |
+| `docs/` | Mathematical derivations, research report and slides |
+| `.github/workflows/tests.yml` | Automated checks on pushes and pull requests |
+| `renv.lock` | R dependency versions |
+| `CHANGELOG.md` | Changes by release |
+
+## GitHub workflow
+
+- [ ] **Issues** — Track each experiment and its acceptance criteria.
+- [ ] **Actions** — Run gradient checks and a small seeded fit on every pull request.
+- [ ] **Releases** — Tag the tested commit, summarize changes and attach the relevant outputs.
+- [ ] **Pages** — Optionally publish an interactive view of how starting values and learning rates affect convergence.
+
+### What to include in v1.0.0
+
+- [ ] Research report and presentation as PDFs
+- [ ] Monte Carlo summaries in CSV format and convergence plots
+- [ ] Reproduction instructions with the R version, seeds and script order
+- [ ] Release notes covering findings, limitations and known issues
+
+### Optional distribution through GitHub Packages
+
+A future Docker image could bundle R, dependencies and the experiment scripts. Publish it through GitHub Container Registry with a tag matching the release so readers can rerun the analysis in the same environment. The R scripts and research outputs will remain available through the repository and GitHub Releases.
 
 **Course source** — *Presentation Topics Monte Carlo*, WS 2026/27, Topic 11, parts (a)–(d).
