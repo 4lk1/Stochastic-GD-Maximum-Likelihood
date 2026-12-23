@@ -16,13 +16,13 @@ This project compares three distinct quantities:
 
 The central experimental comparison is:
 
-$$
+```math
 ( \hat{\alpha}_{\mathrm{SGD}}, \hat{\beta}_{\mathrm{SGD}})
 \quad\text{versus}\quad
 ( \hat{\alpha}_{\mathrm{MLE}}, \hat{\beta}_{\mathrm{MLE}})
 \quad\text{versus}\quad
 ( \alpha,\beta)=(3,2).
-$$
+```
 
 A small SGD–MLE difference indicates successful optimization for this sample. A small SGD–MLE difference accompanied by a larger MLE–truth difference indicates ordinary sampling variation rather than optimizer failure.
 
@@ -92,12 +92,12 @@ Learn the following properties:
 - The Gamma density is defined on $x>0$.
 - In shape–rate form:
 
-$$
+```math
 f(x;\alpha,\beta)
 =
 \frac{\beta^\alpha}{\Gamma(\alpha)}
 x^{\alpha-1}e^{-\beta x}.
-$$
+```
 
 - $\alpha>0$ is the shape.
 - $\beta>0$ is the rate.
@@ -107,10 +107,10 @@ $$
 
 For the proposed simulation:
 
-$$
+```math
 E[X]=1.5,\qquad
 \operatorname{Var}(X)=0.75.
-$$
+```
 
 Derive these moments independently from moment-generating or integral properties.
 
@@ -120,9 +120,9 @@ Derive these moments independently from moment-generating or integral properties
 
 Learn:
 
-$$
+```math
 \Gamma(\alpha)=\int_0^\infty t^{\alpha-1}e^{-t}\,dt.
-$$
+```
 
 Understand:
 
@@ -134,17 +134,17 @@ Understand:
 
 For observations $x_1,\ldots,x_n$, derive:
 
-$$
+```math
 L(\alpha,\beta)
 =
 \prod_{i=1}^{n}
 \frac{\beta^\alpha}{\Gamma(\alpha)}
 x_i^{\alpha-1}e^{-\beta x_i}.
-$$
+```
 
 Then derive:
 
-$$
+```math
 \ell(\alpha,\beta)
 =
 n\alpha\log\beta
@@ -152,60 +152,60 @@ n\alpha\log\beta
 +
 (\alpha-1)\sum_{i=1}^{n}\log x_i
 -\beta\sum_{i=1}^{n}x_i.
-$$
+```
 
 The average negative log-likelihood is:
 
-$$
+```math
 J(\alpha,\beta)
 =
 -\frac{\ell}{n}.
-$$
+```
 
 Expanding it gives:
 
-$$
+```math
 J(\alpha,\beta)
 =
 -\alpha\log\beta+\log\Gamma(\alpha)
 -\frac{\alpha-1}{n}\sum_{i=1}^{n}\log x_i
 +\frac{\beta}{n}\sum_{i=1}^{n}x_i.
-$$
+```
 
 ### 3.4 MLE and gradient conditions
 
 At the MLE:
 
-$$
+```math
 \nabla J(\hat{\alpha},\hat{\beta})=0.
-$$
+```
 
 The shape score is:
 
-$$
+```math
 \frac{\partial J}{\partial\alpha}
 =
 -\log\beta+\psi(\alpha)
 -\frac{1}{n}\sum_{i=1}^{n}\log x_i.
-$$
+```
 
 The rate score is:
 
-$$
+```math
 \frac{\partial J}{\partial\beta}
 =
 -\frac{\alpha}{\beta}
 +
 \frac{1}{n}\sum_{i=1}^{n}x_i.
-$$
+```
 
 Here $\psi(\alpha)=d\log\Gamma(\alpha)/d\alpha$, implemented in R by `digamma()`.
 
 The rate equation gives:
 
-$$
+```math
 \hat{\beta}=\frac{\hat{\alpha}}{\bar{x}},
-$$
+```
 
 but the shape must be solved numerically because the digamma equation contains $\log\Gamma(\alpha)$ and $\psi(\alpha)$.
 
@@ -213,26 +213,26 @@ but the shape must be solved numerically because the digamma equation contains $
 
 For observation $x_i$, derive:
 
-$$
+```math
 J_i(\alpha,\beta)
 =
 -\alpha\log\beta+\log\Gamma(\alpha)
 -(\alpha-1)\log x_i+\beta x_i.
-$$
+```
 
 The stochastic gradients are:
 
-$$
+```math
 g_\alpha
 =
 \psi(\alpha)-\log\beta-\log x_i,
-$$
+```
 
-$$
+```math
 g_\beta
 =
 x_i-\frac{\alpha}{\beta}.
-$$
+```
 
 Check the signs carefully:
 
@@ -244,30 +244,30 @@ Check the signs carefully:
 
 Set:
 
-$$
+```math
 u=\log\alpha,\qquad v=\log\beta.
-$$
+```
 
 Therefore:
 
-$$
+```math
 \alpha=e^u,\qquad \beta=e^v.
-$$
+```
 
 The update is:
 
-$$
+```math
 (u,v)
 \leftarrow
 (u,v)
 -
 \eta_t
 ( \alpha g_\alpha,\beta g_\beta).
-$$
+```
 
 The factors $\alpha$ and $\beta$ follow from:
 
-$$
+```math
 \frac{\partial J}{\partial u}
 =
 \alpha\frac{\partial J}{\partial\alpha},
@@ -275,7 +275,7 @@ $$
 \frac{\partial J}{\partial v}
 =
 \beta\frac{\partial J}{\partial\beta}.
-$$
+```
 
 Log-parameterization preserves positivity without changing the objective in the original parameter coordinates.
 
@@ -382,25 +382,25 @@ You can derive all gradients without referring to implementation notes and expla
 
 Complete the following equations before implementation:
 
-$$
+```math
 J(\alpha,\beta)=?
-$$
+```
 
-$$
+```math
 g_\alpha(\alpha,\beta)=?
-$$
+```
 
-$$
+```math
 g_\beta(\alpha,\beta)=?
-$$
+```
 
-$$
+```math
 g_u(\alpha,\beta)=?
-$$
+```
 
-$$
+```math
 g_v(\alpha,\beta)=?
-$$
+```
 
 ### Common mistakes
 
@@ -432,12 +432,12 @@ $$
 
 For coordinate $j$, use a central finite difference:
 
-$$
+```math
 \frac{\partial J}{\partial z_j}
 \approx
 \frac{J(z+h e_j)-J(z-h e_j)}
 {2h}.
-$$
+```
 
 Use a small positive $h$. Select the first stable value by reducing it until agreement stops improving.
 
@@ -521,9 +521,9 @@ For each epoch from 1 through 30:
 
 The proposed trial schedule is:
 
-$$
+```math
 \eta_t=\frac{0.01}{1+t/10000},
-$$
+```
 
 where $t$ counts SGD updates beginning at zero.
 
@@ -634,9 +634,9 @@ A run is converged only if several indicators agree:
 - Initial and final loss.
 - Final loss gap:
 
-$$
+```math
 J_{\mathrm{SGD}}-J_{\mathrm{MLE}}.
-$$
+```
 
 - Euclidean parameter distance in log coordinates.
 - Shape and rate relative differences.
@@ -770,9 +770,9 @@ A fair comparison requires scheduling by observations processed, not merely epoc
 
 For each observation index $t$, the proposed starting schedule could remain:
 
-$$
+```math
 \eta_t=\frac{0.01}{1+t/10000}.
-$$
+```
 
 For mini-batches, clarify whether $t$ increments by individual observation or batch size.
 
