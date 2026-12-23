@@ -28,6 +28,34 @@ A small SGD–MLE difference indicates successful optimization for this sample. 
 
 ---
 
+### Notation and terminology
+
+| Symbol or term | Meaning |
+|---|---|
+| $\alpha$ | Gamma shape parameter |
+| $\beta$ | Gamma rate parameter |
+| $\theta$ | Gamma scale parameter, $\theta=1/\beta$ |
+| $x_i$ | The $i$-th observation |
+| $n$ | Number of observations, in the core experiment $n=10{,}000$ |
+| $J(\alpha,\beta)$ | Average negative log-likelihood |
+| $J_i(\alpha,\beta)$ | Negative log-likelihood for observation $x_i$ |
+| $g_\alpha$, $g_\beta$ | Gradients with respect to shape and rate |
+| $u$, $v$ | Logarithmic parameters, $u=\log\alpha$ and $v=\log\beta$ |
+| $\psi(\alpha)$ | Digamma function, $\psi(\alpha)=d\log\Gamma(\alpha)/d\alpha$ |
+| MLE | Maximum-likelihood estimate for the fixed sample |
+| SGD | Stochastic gradient descent |
+| BFGS | Independent full-sample numerical optimization method |
+
+R functions should be read by their parameter conventions:
+
+- `rgamma(n, shape, rate)` — generates Gamma observations.
+- `dgamma(x, shape, rate, log=TRUE)` — evaluates the log-density.
+- `lgamma(alpha)` — evaluates $\log\Gamma(\alpha)$.
+- `digamma(alpha)` — evaluates $\psi(\alpha)$.
+- `optim(..., method="BFGS")` — obtains the independent numerical MLE.
+
+---
+
 ## 2. Research Questions and Objectives
 
 ### Primary question
@@ -327,7 +355,7 @@ You can derive all gradients without referring to implementation notes and expla
 
 - Re-running the generation command with seed 42 reproduces the same vector.
 - Re-running with a different seed produces a different sample.
-- The sample MLE must not be assumed equal to `(3,2)`.
+- The sample MLE must not be assumed equal to $(\alpha,\beta)=(3,2)$.
 
 ### Completion criteria
 
@@ -348,7 +376,7 @@ You can derive all gradients without referring to implementation notes and expla
 5. Negate and average the log-likelihood.
 6. Derive each partial derivative.
 7. Verify the chain rule.
-8. Convert the gradient into `(u,v)` coordinates.
+8. Convert the gradient into $(u,v)$ coordinates.
 
 ### Independent derivation task
 
@@ -427,10 +455,10 @@ Agreement to approximately five or six significant digits is a useful first targ
 
 Test at least:
 
-- `(1,1)`.
-- `(3,2)`.
-- `(2,1)`.
-- `(5,3)`.
+- $(\alpha_0,\beta_0)=(1,1)$.
+- $(\alpha,\beta)=(3,2)$.
+- $(\alpha,\beta)=(2,1)$.
+- $(\alpha,\beta)=(5,3)$.
 - A point close to a plausible MLE.
 
 ### Completion criteria
@@ -531,13 +559,13 @@ Before interpretation:
 
 Create an objective function that:
 
-1. Accepts `z=(u,v)`.
+1. Accepts $z=(u,v)$.
 2. Converts `u` and `v` to shape and rate.
 3. Returns the negative average log-likelihood on the fixed sample.
 
 ### Implementation sequence
 
-1. Start BFGS at `z=c(0,0)`, corresponding to `(1,1)`.
+1. Start BFGS at $z=(0,0)$, corresponding to $(\alpha_0,\beta_0)=(1,1)$.
 2. Call `optim()` with `method="BFGS"`.
 3. Check `convergence == 0`.
 4. Verify finite objective and parameter values.
@@ -555,7 +583,7 @@ Create an objective function that:
 
 ### Interpretation
 
-The MLE is a sample statistic. It need not equal `(3,2)`. Any difference is partly sampling variation. Close agreement between SGD and MLE is the primary core result.
+The MLE is a sample statistic. It need not equal $(\alpha,\beta)=(3,2)$. Any difference is partly sampling variation. Close agreement between SGD and MLE is the primary core result.
 
 ---
 
@@ -630,7 +658,7 @@ A noticeably negative gap should trigger a reference-fit audit; it may indicate 
 - x-axis: observation value.
 - y-axis: density.
 - Histogram: probability-scaled empirical distribution.
-- Curve: theoretical Gamma density with $(3,2)$.
+- Curve: theoretical Gamma density with $(\alpha,\beta)=(3,2)$.
 
 **Reference information:**
 
@@ -732,7 +760,7 @@ Run only after the core experiment is complete and reproducible.
 - Batch sizes: 1, 32 and 256.
 - Shuffle seeds: 20.
 - Fixed sample: the 10,000-observation seed-42 dataset.
-- Starting point: `(1,1)`.
+- Starting point: $(\alpha_0,\beta_0)=(1,1)$.
 - Fixed number of data passes, initially 20 epochs or another explicitly justified value.
 - Averaged within-batch gradients.
 
@@ -787,7 +815,7 @@ Do not call differences across shuffle seeds sampling variability.
 
 ### Conclusion template
 
-> Starting from `(1,1)`, SGD estimated shape as ___ and rate as ___ after ___ epochs/updates. The independent BFGS reference estimated shape as ___ and rate as ___, with average loss gap ___, indicating [successful optimization / optimization error / inconclusive convergence]. The generating parameters were `(3,2)`, but the sample MLE differed by ___, so the gap between the MLE and generating parameters was [sampling variation / unexplained with one sample]. The optimizer trajectory showed ___.
+> Starting from $(\alpha_0,\beta_0)=(1,1)$, SGD estimated shape as ___ and rate as ___ after ___ epochs/updates. The independent BFGS reference estimated shape as ___ and rate as ___, with average loss gap ___, indicating [successful optimization / optimization error / inconclusive convergence]. The generating parameters were $(\alpha,\beta)=(3,2)$, but the sample MLE differed by ___, so the gap between the MLE and generating parameters was [sampling variation / unexplained with one sample]. The optimizer trajectory showed ___.
 
 ### What the conclusion must not claim
 
@@ -873,7 +901,7 @@ Do not call differences across shuffle seeds sampling variability.
 
 **Responsibilities:**
 
-- Initialize at `(1,1)`.
+- Initialize at $(\alpha_0,\beta_0)=(1,1)$.
 - Optimize `u` and `v`.
 - Shuffle observations.
 - Apply simultaneous updates.
@@ -1402,7 +1430,7 @@ Perform mini-batches and Monte Carlo sampling studies only after:
 ### Core experiment
 
 - [ ] The seed-42 sample is fixed.
-- [ ] SGD starts from `(1,1)`.
+- [ ] SGD starts from $(\alpha_0,\beta_0)=(1,1)$.
 - [ ] Observations are shuffled per epoch.
 - [ ] The baseline uses 30 epochs.
 - [ ] The trial learning-rate schedule is documented as suggested.
