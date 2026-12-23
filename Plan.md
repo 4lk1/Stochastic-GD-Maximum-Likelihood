@@ -10,19 +10,19 @@
 
 This project compares three distinct quantities:
 
-1. **Generating parameters:** The true values used to simulate the sample: shape \(\alpha = 3\) and rate \(\beta = 2\).
+1. **Generating parameters:** The true values used to simulate the sample: shape $\alpha = 3$ and rate $\beta = 2$.
 2. **Sample MLE:** The maximum-likelihood parameters for the particular 10,000-observation dataset.
 3. **SGD estimates:** The parameters obtained by repeatedly processing individual observations or mini-batches.
 
 The central experimental comparison is:
 
-\[
+$$
 ( \hat{\alpha}_{\mathrm{SGD}}, \hat{\beta}_{\mathrm{SGD}})
 \quad\text{versus}\quad
 ( \hat{\alpha}_{\mathrm{MLE}}, \hat{\beta}_{\mathrm{MLE}})
 \quad\text{versus}\quad
 ( \alpha,\beta)=(3,2).
-\]
+$$
 
 A small SGD–MLE difference indicates successful optimization for this sample. A small SGD–MLE difference accompanied by a larger MLE–truth difference indicates ordinary sampling variation rather than optimizer failure.
 
@@ -61,28 +61,28 @@ Can stochastic gradient descent recover the shape and rate of a Gamma distributi
 
 Learn the following properties:
 
-- The Gamma density is defined on \(x>0\).
+- The Gamma density is defined on $x>0$.
 - In shape–rate form:
 
-\[
+$$
 f(x;\alpha,\beta)
 =
 \frac{\beta^\alpha}{\Gamma(\alpha)}
 x^{\alpha-1}e^{-\beta x}.
-\]
+$$
 
-- \(\alpha>0\) is the shape.
-- \(\beta>0\) is the rate.
-- The scale is \(\theta=1/\beta\), not the rate.
-- The mean is \(\alpha/\beta=\alpha\theta\).
-- The variance is \(\alpha/\beta^2=\alpha\theta^2\).
+- $\alpha>0$ is the shape.
+- $\beta>0$ is the rate.
+- The scale is $\theta=1/\beta$, not the rate.
+- The mean is $\alpha/\beta=\alpha\theta$.
+- The variance is $\alpha/\beta^2=\alpha\theta^2$.
 
 For the proposed simulation:
 
-\[
+$$
 E[X]=1.5,\qquad
 \operatorname{Var}(X)=0.75.
-\]
+$$
 
 Derive these moments independently from moment-generating or integral properties.
 
@@ -92,31 +92,31 @@ Derive these moments independently from moment-generating or integral properties
 
 Learn:
 
-\[
+$$
 \Gamma(\alpha)=\int_0^\infty t^{\alpha-1}e^{-t}\,dt.
-\]
+$$
 
 Understand:
 
-- \(\log\Gamma(\alpha)\) is preferred to \(\Gamma(\alpha)\) in likelihood calculations.
+- $\log\Gamma(\alpha)$ is preferred to $\Gamma(\alpha)$ in likelihood calculations.
 - R provides `lgamma()` for this purpose.
 - Direct density multiplication is numerically unsafe for large samples.
 
 ### 3.3 Probability density, likelihood and log-likelihood
 
-For observations \(x_1,\ldots,x_n\), derive:
+For observations $x_1,\ldots,x_n$, derive:
 
-\[
+$$
 L(\alpha,\beta)
 =
 \prod_{i=1}^{n}
 \frac{\beta^\alpha}{\Gamma(\alpha)}
 x_i^{\alpha-1}e^{-\beta x_i}.
-\]
+$$
 
 Then derive:
 
-\[
+$$
 \ell(\alpha,\beta)
 =
 n\alpha\log\beta
@@ -124,122 +124,122 @@ n\alpha\log\beta
 +
 (\alpha-1)\sum_{i=1}^{n}\log x_i
 -\beta\sum_{i=1}^{n}x_i.
-\]
+$$
 
 The average negative log-likelihood is:
 
-\[
+$$
 J(\alpha,\beta)
 =
 -\frac{\ell}{n}.
-\]
+$$
 
 Expanding it gives:
 
-\[
+$$
 J(\alpha,\beta)
 =
 -\alpha\log\beta+\log\Gamma(\alpha)
 -\frac{\alpha-1}{n}\sum_{i=1}^{n}\log x_i
 +\frac{\beta}{n}\sum_{i=1}^{n}x_i.
-\]
+$$
 
 ### 3.4 MLE and gradient conditions
 
 At the MLE:
 
-\[
+$$
 \nabla J(\hat{\alpha},\hat{\beta})=0.
-\]
+$$
 
 The shape score is:
 
-\[
+$$
 \frac{\partial J}{\partial\alpha}
 =
 -\log\beta+\psi(\alpha)
 -\frac{1}{n}\sum_{i=1}^{n}\log x_i.
-\]
+$$
 
 The rate score is:
 
-\[
+$$
 \frac{\partial J}{\partial\beta}
 =
 -\frac{\alpha}{\beta}
 +
 \frac{1}{n}\sum_{i=1}^{n}x_i.
-\]
+$$
 
-Here \(\psi(\alpha)=d\log\Gamma(\alpha)/d\alpha\), implemented in R by `digamma()`.
+Here $\psi(\alpha)=d\log\Gamma(\alpha)/d\alpha$, implemented in R by `digamma()`.
 
 The rate equation gives:
 
-\[
+$$
 \hat{\beta}=\frac{\hat{\alpha}}{\bar{x}},
-\]
+$$
 
-but the shape must be solved numerically because the digamma equation contains \(\log\Gamma(\alpha)\) and \(\psi(\alpha)\).
+but the shape must be solved numerically because the digamma equation contains $\log\Gamma(\alpha)$ and $\psi(\alpha)$.
 
 ### 3.5 SGD and stochastic gradients
 
-For observation \(x_i\), derive:
+For observation $x_i$, derive:
 
-\[
+$$
 J_i(\alpha,\beta)
 =
 -\alpha\log\beta+\log\Gamma(\alpha)
 -(\alpha-1)\log x_i+\beta x_i.
-\]
+$$
 
 The stochastic gradients are:
 
-\[
+$$
 g_\alpha
 =
 \psi(\alpha)-\log\beta-\log x_i,
-\]
+$$
 
-\[
+$$
 g_\beta
 =
 x_i-\frac{\alpha}{\beta}.
-\]
+$$
 
 Check the signs carefully:
 
 - Negative log-likelihood is minimized.
 - Increasing the rate with fixed shape increases or decreases the negative log-likelihood according to the dataset mean.
-- \(\log\beta\) and \(\log\alpha\) require chain-rule factors.
+- $\log\beta$ and $\log\alpha$ require chain-rule factors.
 
 ### 3.6 Log-parameterization
 
 Set:
 
-\[
+$$
 u=\log\alpha,\qquad v=\log\beta.
-\]
+$$
 
 Therefore:
 
-\[
+$$
 \alpha=e^u,\qquad \beta=e^v.
-\]
+$$
 
 The update is:
 
-\[
+$$
 (u,v)
 \leftarrow
 (u,v)
 -
 \eta_t
 ( \alpha g_\alpha,\beta g_\beta).
-\]
+$$
 
-The factors \(\alpha\) and \(\beta\) follow from:
+The factors $\alpha$ and $\beta$ follow from:
 
-\[
+$$
 \frac{\partial J}{\partial u}
 =
 \alpha\frac{\partial J}{\partial\alpha},
@@ -247,7 +247,7 @@ The factors \(\alpha\) and \(\beta\) follow from:
 \frac{\partial J}{\partial v}
 =
 \beta\frac{\partial J}{\partial\beta}.
-\]
+$$
 
 Log-parameterization preserves positivity without changing the objective in the original parameter coordinates.
 
@@ -287,13 +287,13 @@ BFGS is not a stochastic implementation and must not share the SGD loop or stopp
 3. Derive the full-sample shape gradient.
 4. Derive the full-sample rate gradient.
 5. Derive the per-observation stochastic gradients.
-6. Derive the \(u\)- and \(v\)-gradient transformations.
-7. Explain why \(u,v\) updates preserve positivity.
+6. Derive the $u$- and $v$-gradient transformations.
+7. Explain why $u,v$ updates preserve positivity.
 
 ### Verification
 
-- Substitute \(\alpha=3,\beta=2\) into the formulas.
-- Confirm that \(E[X]=\alpha/\beta\).
+- Substitute $\alpha=3,\beta=2$ into the formulas.
+- Confirm that $E[X]=\alpha/\beta$.
 - Confirm that the per-observation gradients are valid stochastic estimates of the full-sample gradient.
 - Confirm that `dgamma(..., log=TRUE)` and the analytical loss use the same sign convention.
 
@@ -354,32 +354,32 @@ You can derive all gradients without referring to implementation notes and expla
 
 Complete the following equations before implementation:
 
-\[
+$$
 J(\alpha,\beta)=?
-\]
+$$
 
-\[
+$$
 g_\alpha(\alpha,\beta)=?
-\]
+$$
 
-\[
+$$
 g_\beta(\alpha,\beta)=?
-\]
+$$
 
-\[
+$$
 g_u(\alpha,\beta)=?
-\]
+$$
 
-\[
+$$
 g_v(\alpha,\beta)=?
-\]
+$$
 
 ### Common mistakes
 
-- Confusing \(\beta\) with scale.
-- Differentiating \(\log(\Gamma(\alpha))\) without the digamma function.
+- Confusing $\beta$ with scale.
+- Differentiating $\log(\Gamma(\alpha))$ without the digamma function.
 - Missing the negative sign in the negative log-likelihood.
-- Applying \(e^u\) after changing \(u\) but before calculating \(g_\alpha\).
+- Applying $e^u$ after changing $u$ but before calculating $g_\alpha$.
 - Dividing stochastic gradients inconsistently.
 
 ### Completion criteria
@@ -397,21 +397,21 @@ g_v(\alpha,\beta)=?
 - Full-sample gradient checks.
 - Per-observation gradient checks.
 - Log-parameter gradient checks.
-- Multiple values of \(\alpha\), including values near 1.
-- Multiple values of \(\beta\).
+- Multiple values of $\alpha$, including values near 1.
+- Multiple values of $\beta$.
 
 ### Numerical method
 
-For coordinate \(j\), use a central finite difference:
+For coordinate $j$, use a central finite difference:
 
-\[
+$$
 \frac{\partial J}{\partial z_j}
 \approx
 \frac{J(z+h e_j)-J(z-h e_j)}
 {2h}.
-\]
+$$
 
-Use a small positive \(h\). Select the first stable value by reducing it until agreement stops improving.
+Use a small positive $h$. Select the first stable value by reducing it until agreement stops improving.
 
 ### Tolerance strategy
 
@@ -482,9 +482,9 @@ For each epoch from 1 through 30:
 
 ### Required algorithm properties
 
-- Start at \((\alpha_0,\beta_0)=(1,1)\).
+- Start at $(\alpha_0,\beta_0)=(1,1)$.
 - Shuffle once per epoch.
-- Update \((u,v)\) simultaneously.
+- Update $(u,v)$ simultaneously.
 - Record `u`, `v`, shape, rate and full-sample loss.
 - Record every 500 updates for the baseline experiment.
 - Preserve the seed used to generate data separately from shuffle seeds.
@@ -493,11 +493,11 @@ For each epoch from 1 through 30:
 
 The proposed trial schedule is:
 
-\[
+$$
 \eta_t=\frac{0.01}{1+t/10000},
-\]
+$$
 
-where \(t\) counts SGD updates beginning at zero.
+where $t$ counts SGD updates beginning at zero.
 
 This is a suggested baseline, not a theoretically guaranteed optimum.
 
@@ -506,12 +506,12 @@ Before interpretation:
 - Check whether it converges.
 - Check whether it is too large or too small.
 - Test multiple schedules only after the baseline passes validation.
-- State whether \(t\) increments per observation or per mini-batch.
+- State whether $t$ increments per observation or per mini-batch.
 
 ### Stability requirements
 
 - Reject or investigate non-finite values.
-- Confirm \(\exp(u)\) and \(\exp(v)\) remain finite.
+- Confirm $\exp(u)$ and $\exp(v)$ remain finite.
 - Lower the learning rate when values explode.
 - Do not silently clamp shape or rate.
 - Store fallback values separately for diagnostics.
@@ -541,14 +541,14 @@ Create an objective function that:
 2. Call `optim()` with `method="BFGS"`.
 3. Check `convergence == 0`.
 4. Verify finite objective and parameter values.
-5. Convert the result to \(\alpha=e^u\) and \(\beta=e^v\).
+5. Convert the result to $\alpha=e^u$ and $\beta=e^v$.
 6. Compare the resulting full-sample gradient with its analytical or finite-difference value.
 7. Repeat from several positive starting points to detect numerical or local problems.
 
 ### Plausibility checks
 
-- \(\hat{\alpha}_{\mathrm{MLE}}>0\).
-- \(\hat{\beta}_{\mathrm{MLE}}>0\).
+- $\hat{\alpha}_{\mathrm{MLE}}>0$.
+- $\hat{\beta}_{\mathrm{MLE}}>0$.
 - The MLE loss is no larger than nearby parameter points.
 - The full-sample gradient is near zero.
 - The objective uses the same Gamma parameterization as every other component.
@@ -606,9 +606,9 @@ A run is converged only if several indicators agree:
 - Initial and final loss.
 - Final loss gap:
 
-\[
+$$
 J_{\mathrm{SGD}}-J_{\mathrm{MLE}}.
-\]
+$$
 
 - Euclidean parameter distance in log coordinates.
 - Shape and rate relative differences.
@@ -630,7 +630,7 @@ A noticeably negative gap should trigger a reference-fit audit; it may indicate 
 - x-axis: observation value.
 - y-axis: density.
 - Histogram: probability-scaled empirical distribution.
-- Curve: theoretical Gamma density with \((3,2)\).
+- Curve: theoretical Gamma density with $(3,2)$.
 
 **Reference information:**
 
@@ -648,7 +648,7 @@ A noticeably negative gap should trigger a reference-fit audit; it may indicate 
 **Variables:**
 
 - x-axis: update number.
-- y-axis: shape \(\alpha\).
+- y-axis: shape $\alpha$.
 - Reference lines: `3` and numerical MLE shape.
 
 **Purpose:** Show how shape evolves from 1 toward its MLE.
@@ -662,7 +662,7 @@ A noticeably negative gap should trigger a reference-fit audit; it may indicate 
 **Variables:**
 
 - x-axis: update number.
-- y-axis: rate \(\beta\).
+- y-axis: rate $\beta$.
 - Reference lines: `2` and numerical MLE rate.
 
 **Purpose:** Compare rate convergence against the independent reference.
@@ -740,13 +740,13 @@ Run only after the core experiment is complete and reproducible.
 
 A fair comparison requires scheduling by observations processed, not merely epoch count.
 
-For each observation index \(t\), the proposed starting schedule could remain:
+For each observation index $t$, the proposed starting schedule could remain:
 
-\[
+$$
 \eta_t=\frac{0.01}{1+t/10000}.
-\]
+$$
 
-For mini-batches, clarify whether \(t\) increments by individual observation or batch size.
+For mini-batches, clarify whether $t$ increments by individual observation or batch size.
 
 The central comparison must use one shared schedule definition. Otherwise conclusions about batch size will be confounded.
 
@@ -1017,7 +1017,7 @@ Do not call differences across shuffle seeds sampling variability.
 - [ ] Analytical shape gradient matches finite differences.
 - [ ] Analytical rate gradient matches finite differences.
 - [ ] Per-observation gradients match finite differences.
-- [ ] Log-parameter gradients include factors \(\alpha\) and \(\beta\).
+- [ ] Log-parameter gradients include factors $\alpha$ and $\beta$.
 - [ ] Full-sample gradient is approximately an average of stochastic gradients.
 - [ ] `digamma()` has the correct role in shape derivatives.
 
@@ -1035,7 +1035,7 @@ Do not call differences across shuffle seeds sampling variability.
 ### SGD update order
 
 - [ ] Both gradients are calculated before either parameter changes.
-- [ ] The \((u,v)\) pair is updated simultaneously.
+- [ ] The $(u,v)$ pair is updated simultaneously.
 - [ ] Only one observation is used per stochastic gradient in the baseline.
 - [ ] Mini-batches use an averaged batch gradient.
 - [ ] The shuffle is newly generated once per epoch.
@@ -1209,8 +1209,8 @@ Do not call differences across shuffle seeds sampling variability.
 
 - Incorrect shape gradient sign.
 - Missing `-log(x_i)` in the stochastic shape gradient.
-- Missing \(\alpha g_\alpha\) in the shape-coordinate update.
-- Missing \(\beta g_\beta\) in the rate-coordinate update.
+- Missing $\alpha g_\alpha$ in the shape-coordinate update.
+- Missing $\beta g_\beta$ in the rate-coordinate update.
 - Averaging or not averaging gradients inconsistently.
 
 ### Reference-fit weaknesses
